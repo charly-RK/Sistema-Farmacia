@@ -1,31 +1,17 @@
 <?php
-$servername = "localhost";
-$username = "root";
-$password = '';
-$databasename = "farmacia";
+/**
+ * User Registration Handler
+ */
 
-// Crear una conexión a la base de datos
-$conn = mysqli_connect($servername, $username, $password, $databasename);
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    require_once __DIR__ . '/Config/Conexion.php';
 
-if (!$conn) {
-    die("Conexión fallida: " . mysqli_connect_error());
-}
-
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    if (isset($_POST['usuario']) && isset($_POST['nombre']) && isset($_POST['apellido']) && isset($_POST['correo']) && isset($_POST['contrasena'])) {
-        $usuario = $_POST['usuario'];
-        $nombre = $_POST['nombre'];
-        $apellido = $_POST['apellido'];
-        $correo = $_POST['correo'];
-        $contrasena = $_POST['contrasena'];
-
-
-        $usuario = trim($usuario);
-        $nombre = trim($nombre);
-        $apellido = trim($apellido);
-        $correo = trim($correo);
-        $contrasena = trim($contrasena);
-
+    if (isset($_POST['usuario'], $_POST['nombre'], $_POST['apellido'], $_POST['correo'], $_POST['contrasena'])) {
+        $usuario    = trim($_POST['usuario']);
+        $nombre     = trim($_POST['nombre']);
+        $apellido   = trim($_POST['apellido']);
+        $correo     = trim($_POST['correo']);
+        $contrasena = trim($_POST['contrasena']);
 
         if (empty($usuario) || empty($nombre) || empty($apellido) || empty($correo) || empty($contrasena)) {
             $message1 = 'Por favor, complete todos los campos.';
@@ -33,45 +19,47 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             exit();
         }
 
-        // Evitar problemas de inyección SQL
-        $usuario = mysqli_real_escape_string($conn, $usuario);
-        $nombre = mysqli_real_escape_string($conn, $nombre);
-        $apellido = mysqli_real_escape_string($conn, $apellido);
-        $correo = mysqli_real_escape_string($conn, $correo);
-        //$contrasena = mysqli_real_escape_string($conn, $contrasena);
+        // Check if user or email already exists using prepared statement
+        $stmt = mysqli_prepare($conn, "SELECT usuario, correo FROM usuarios WHERE usuario = ? OR correo = ?");
+        mysqli_stmt_bind_param($stmt, "ss", $usuario, $correo);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
 
-        $contrasena_encriptada = password_hash($contrasena, PASSWORD_DEFAULT);
-
-        // Comprobar si el nombre de usuario o correo ya existen
-        $query = "SELECT * FROM usuarios WHERE usuario = '$usuario' OR correo = '$correo'";
-        $result = mysqli_query($conn, $query);
-
-        if (mysqli_num_rows($result) > 0) {
+        if ($result && mysqli_num_rows($result) > 0) {
+            $message1 = '';
+            $message2 = '';
             while ($row = mysqli_fetch_assoc($result)) {
                 if ($row['usuario'] === $usuario) {
-                    // Usuario ya registrado
                     $message2 = 'Usuario ya registrado, por favor inicia sesión.';
                 }
-
                 if ($row['correo'] === $correo) {
-                    // Correo ya registrado, usa otro
                     $message1 = 'El correo ya está registrado, por favor usa otro correo.';
                 }
             }
+            mysqli_stmt_close($stmt);
+            header("Location: index.php?message1=" . urlencode($message1) . "&message2=" . urlencode($message2));
+            exit();
+        }
+        mysqli_stmt_close($stmt);
 
+        // Hash password securely
+        $contrasena_encriptada = password_hash($contrasena, PASSWORD_DEFAULT);
+
+        // Insert new user
+        $stmtInsert = mysqli_prepare($conn, "INSERT INTO usuarios (usuario, Nombre, apellido, correo, contra, rango) VALUES (?, ?, ?, ?, ?, 'usuario')");
+        mysqli_stmt_bind_param($stmtInsert, "sssss", $usuario, $nombre, $apellido, $correo, $contrasena_encriptada);
+
+        if (mysqli_stmt_execute($stmtInsert)) {
+            mysqli_stmt_close($stmtInsert);
+            $message1 = 'Registro exitoso. Ahora puedes iniciar sesión con tu usuario y contraseña.';
+            $message2 = 'Registro exitoso. Ahora puedes iniciar sesión con tu usuario y contraseña.';
             header("Location: index.php?message1=" . urlencode($message1) . "&message2=" . urlencode($message2));
             exit();
         } else {
-
-            $sql = "INSERT INTO usuarios (usuario, nombre, apellido, correo, contra, rango) VALUES ('$usuario', '$nombre', '$apellido', '$correo', '$contrasena_encriptada', 'usuario')";
-            if (mysqli_query($conn, $sql)) {
-                // Redirigir a la página de inicio de sesión con mensaje de éxito
-                $message1 = 'Registro exitoso. Ahora puedes iniciar sesión con tu usuario y contraseña.';
-                $message2 = 'Registro exitoso. Ahora puedes iniciar sesión con tu usuario y contraseña.';
-                header("Location: index.php?message1=" . urlencode($message1) . "&message2=" . urlencode($message2));
-            } else {
-                echo "Error en el registro: " . mysqli_error($conn);
-            }
+            $error = 'Error en el registro: ' . mysqli_error($conn);
+            mysqli_stmt_close($stmtInsert);
+            header("Location: index.php?message1=" . urlencode($error));
+            exit();
         }
     } else {
         $message1 = 'Por favor, complete todos los campos.';
@@ -79,7 +67,4 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         exit();
     }
 }
-
-
-// Cerrar la conexión
-mysqli_close($conn);
+?>

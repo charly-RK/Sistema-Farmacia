@@ -1,56 +1,50 @@
 <?php
-$servername = "localhost";
-$username = "root";
-$password = '';
-$databasename = "farmacia";
+/**
+ * User Authentication Handler
+ */
 
-// Crear una conexión a la base de datos
-$conn = mysqli_connect($servername, $username, $password, $databasename);
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['btnIniciar'])) {
+    require_once __DIR__ . '/Config/Conexion.php';
 
-if (!$conn) {
-  die("Conexión fallida: " . mysqli_connect_error());
-}
+    if (isset($_POST['username']) && isset($_POST['password'])) {
+        $usuario = trim($_POST['username']);
+        $contrasena = trim($_POST['password']);
 
+        if (empty($usuario) || empty($contrasena)) {
+            $message = 'Por favor complete todos los campos.';
+            header("Location: index.php?message=" . urlencode($message));
+            exit();
+        }
 
+        $stmt = mysqli_prepare($conn, "SELECT contra, rango FROM usuarios WHERE usuario = ?");
+        mysqli_stmt_bind_param($stmt, "s", $usuario);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-  if (isset($_POST['username']) && isset($_POST['password'])) {
-    $usuario = $_POST['username'];
-    $contrasena = $_POST['password'];
+        if ($result && mysqli_num_rows($result) === 1) {
+            $row = mysqli_fetch_assoc($result);
+            $hashContrasena = $row['contra'];
 
-    // Evitar problemas de inyección SQL
-    $usuario = mysqli_real_escape_string($conn, $usuario);
+            if (password_verify($contrasena, $hashContrasena)) {
+                if (session_status() === PHP_SESSION_NONE) {
+                    session_start();
+                }
+                $_SESSION['usuario'] = $usuario;
+                $_SESSION['rango'] = $row['rango'];
 
-    // Obtener el hash de la contraseña almacenada en la base de datos
-    $sql = "SELECT contra FROM usuarios WHERE usuario='$usuario'";
-    $result = mysqli_query($conn, $sql);
-
-    if (mysqli_num_rows($result) == 1) {
-      $row = mysqli_fetch_assoc($result);
-      $hashContraseña = $row['contra'];
-
-      // Verificar si la contraseña ingresada coincide con el hash almacenado
-      if (password_verify($contrasena, $hashContraseña)) {
-        session_start(); // Inicia la sesión
-        $_SESSION['usuario'] = $usuario;
-        // Inicio de sesión exitoso, redirigir a conten.php
-        header("Location: ./view/conten.php");
-        exit();
-      } else {
-        // Credenciales inválidas, redirigir a index.php con el mensaje como parámetro en la URL
-        $message = 'Credenciales inválidas';
-        header("Location: index.php?message=" . urlencode($message));
-        exit();
-      }
-    } else {
-      // Usuario no encontrado, redirigir a index.php con el mensaje como parámetro en la URL
-      $message = 'Usuario no encontrado';
-      header("Location: index.php?message=" . urlencode($message));
-      exit();
+                header("Location: ./Vista/conten.php");
+                exit();
+            } else {
+                $message = 'Credenciales inválidas';
+                header("Location: index.php?message=" . urlencode($message));
+                exit();
+            }
+        } else {
+            $message = 'Usuario no encontrado';
+            header("Location: index.php?message=" . urlencode($message));
+            exit();
+        }
+        mysqli_stmt_close($stmt);
     }
-  }
 }
-
-// Cerrar la conexión
-mysqli_close($conn);
 ?>

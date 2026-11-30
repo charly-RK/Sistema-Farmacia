@@ -1,14 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script src="https://kit.fontawesome.com/64d58efce2.js" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="" />
-  <title>Registro Farmacia</title>
-
-
+  <link rel="stylesheet" href="style.css" />
+  <title>Registro e Inicio de Sesión - Farmacia</title>
 </head>
 
 <body>
@@ -19,44 +17,37 @@
           <h2 class="title">Iniciar Sesión</h2>
           <div class="input-field">
             <i class="fas fa-user"></i>
-            <input type="text" placeholder="Usuario" name="username" />
+            <input type="text" placeholder="Usuario" name="username" required />
           </div>
           <div class="input-field">
             <i class="fas fa-lock"></i>
-            <input type="password" placeholder="Contraseña" name="password" />
+            <input type="password" placeholder="Contraseña" name="password" required />
           </div>
           <?php
-          // Incluimos el archivo login.php para obtener el mensaje de éxito o error
-          include('./login.php');
-
           if (isset($_GET['message'])) {
-            echo '<p class="message" id="message">' . $_GET['message'] . '</p>';
+            echo '<p class="message" id="message">' . htmlspecialchars($_GET['message']) . '</p>';
           }
-
           if (isset($_GET['message2'])) {
-            echo '<p class="message2" id="message2">' . $_GET['message2'] . '</p>';
+            echo '<p class="message2" id="message2">' . htmlspecialchars($_GET['message2']) . '</p>';
           }
           ?>
-
-
           <input name="btnIniciar" type="submit" value="Iniciar" class="btn solid" />
-
         </form>
 
         <form action="registro.php" class="sign-up-form" method="POST" id="signup-form">
-          <h2 class="title">Registrate</h2>
+          <h2 class="title">Regístrate</h2>
           <div class="input-field">
             <i class="fas fa-user"></i>
-            <input type="text" placeholder="Usuario" name="usuario" maxlength="10" />
+            <input type="text" placeholder="Usuario" name="usuario" maxlength="20" required />
           </div>
           <div class="input-fields">
             <div class="input-field" style="width: 300px;">
               <i class="fas fa-user"></i>
-              <input type="text" placeholder="Nombre" name="nombre" pattern="^[A-Za-z]+$" title="Solo se permiten letras. [Ingresa solo un nombre]" maxlength="15" required />
+              <input type="text" placeholder="Nombre" name="nombre" pattern="^[A-Za-zÁÉÍÓÚáéíóúñÑ ]+$" title="Solo se permiten letras" maxlength="50" required />
             </div>
             <div class="input-field" style="width: 300px;">
               <i class="fas fa-user"></i>
-              <input type="text" placeholder="Apellido" name="apellido" pattern="^[A-Za-z]+$" title="Solo se permiten letras.[Ingresa solo un apellido]" maxlength="15" required />
+              <input type="text" placeholder="Apellido" name="apellido" pattern="^[A-Za-zÁÉÍÓÚáéíóúñÑ ]+$" title="Solo se permiten letras" maxlength="50" required />
             </div>
           </div>
           <div class="input-field">
@@ -68,17 +59,11 @@
             <input type="password" placeholder="Contraseña" name="contrasena" id="contrasena" pattern="(?=.*\d)(?=.*[a-zA-Z]).{8,}" title="La contraseña debe tener al menos 8 caracteres, incluyendo al menos un número y una letra." required />
           </div>
           <?php
-
-          include('./registro.php');
-
           if (isset($_GET['message1'])) {
-            echo '<p class="message1" id="message1">' . $_GET['message1'] . '</p>';
+            echo '<p class="message1" id="message1">' . htmlspecialchars($_GET['message1']) . '</p>';
           }
-
           ?>
-
           <input type="submit" class="btn" value="Registrarse" />
-
         </form>
       </div>
     </div>
@@ -90,14 +75,14 @@
             No te preocupes, ¡registrarte es fácil y te abrirá un mundo de beneficios para cuidar de ti y tu bienestar!
           </p>
           <button class="btn transparent" id="sign-up-btn">
-            Registrate
+            Regístrate
           </button>
         </div>
-        <img src="img/register2.svg" class="image" alt="" />
+        <img src="img/register2.svg" class="image" alt="Registro" />
       </div>
       <div class="panel right-panel">
         <div class="content">
-          <h3>Ya tienes una cuenta?</h3>
+          <h3>¿Ya tienes una cuenta?</h3>
           <p>
             Si ya eres parte de nuestra comunidad, ¡es hora de disfrutar de todos los beneficios que te ofrecemos! Simplemente inicia sesión y déjanos cuidar de ti.
           </p>
@@ -105,454 +90,11 @@
             Ingresar
           </button>
         </div>
-        <img src="img/register.svg" class="image" alt="" />
+        <img src="img/register.svg" class="image" alt="Ingreso" />
       </div>
     </div>
   </div>
 
-
-
   <script src="app.js"></script>
-
-
-  <style>
-    @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700;800&display=swap");
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body,
-    input {
-      font-family: "Poppins", sans-serif;
-    }
-
-    .container {
-      position: relative;
-      width: 100%;
-      background-color: #ccc6fc;
-      min-height: 100vh;
-      overflow: hidden;
-    }
-
-    .forms-container {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      top: 0;
-      left: 0;
-    }
-
-    .signin-signup {
-      position: absolute;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      left: 75%;
-      width: 50%;
-      transition: 1s 0.7s ease-in-out;
-      display: grid;
-      grid-template-columns: 1fr;
-      z-index: 5;
-    }
-
-    form {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      padding: 0rem 5rem;
-      transition: all 0.2s 0.7s;
-      overflow: hidden;
-      grid-column: 1 / 2;
-      grid-row: 1 / 2;
-    }
-
-    form.sign-up-form {
-      opacity: 0;
-      z-index: 1;
-    }
-
-    form.sign-in-form {
-      z-index: 2;
-    }
-
-    .title {
-      font-size: 2.2rem;
-      color: #444;
-      margin-bottom: 10px;
-    }
-
-    .input-field {
-      max-width: 380px;
-      width: 100%;
-      background-color: #f0f0f0;
-      margin: 10px 0;
-      height: 55px;
-      border-radius: 55px;
-      display: grid;
-      grid-template-columns: 15% 85%;
-      padding: 0 0.4rem;
-      position: relative;
-    }
-
-    .input-field i {
-      text-align: center;
-      line-height: 55px;
-      color: #acacac;
-      transition: 0.5s;
-      font-size: 1.1rem;
-    }
-
-    .input-field input {
-      background: none;
-      outline: none;
-      border-radius: 20px;
-      border: none;
-      line-height: 1;
-      font-weight: 600;
-      font-size: 1.1rem;
-      color: #333;
-    }
-
-    .input-field input::placeholder {
-      color: #aaa;
-      font-weight: 500;
-    }
-
-    /**/
-    .input-fields {
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .input-field {
-      width: 100%;
-      margin-bottom: 1rem;
-    }
-
-    .input-fields .input-field {
-      width: 48%;
-    }
-
-
-    .sign-up-form .title,
-    .sign-up-form .input-fields {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .social-text {
-      padding: 0.7rem 0;
-      font-size: 1rem;
-    }
-
-    .social-media {
-      display: flex;
-      justify-content: center;
-    }
-
-    .social-icon {
-      height: 46px;
-      width: 46px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin: 0 0.45rem;
-      color: #333;
-      border-radius: 50%;
-      border: 1px solid #333;
-      text-decoration: none;
-      font-size: 1.1rem;
-      transition: 0.3s;
-    }
-
-    .social-icon:hover {
-      color: #8e64c7;
-      border-color: #8e64c7;
-    }
-
-    .btn {
-      width: 150px;
-      background-color: #894e97;
-      border: none;
-      outline: none;
-      height: 49px;
-      border-radius: 49px;
-      color: #fff;
-      text-transform: uppercase;
-      font-weight: 600;
-      margin: 10px 0;
-      cursor: pointer;
-      transition: 0.5s;
-    }
-
-    .btn:hover {
-      background-color: #8e64c7;
-    }
-
-    .panels-container {
-      position: absolute;
-      height: 100%;
-      width: 100%;
-      top: 0;
-      left: 0;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    .container:before {
-      content: "";
-      position: absolute;
-      height: 2000px;
-      width: 2000px;
-      top: -10%;
-      right: 48%;
-      transform: translateY(-50%);
-      background-image: linear-gradient(-45deg, #3e1c6a 0%, #8d5fbb 100%);
-      /*background-image: url("/img/bg2.png");*/
-      transition: 1.8s ease-in-out;
-      border-radius: 50%;
-      z-index: 6;
-    }
-
-    .image {
-      width: 100%;
-      transition: transform 1.1s ease-in-out;
-      transition-delay: 0.4s;
-    }
-
-    .panel {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      justify-content: space-around;
-      text-align: center;
-      z-index: 6;
-    }
-
-    .left-panel {
-      pointer-events: all;
-      padding: 3rem 17% 2rem 12%;
-    }
-
-    .right-panel {
-      pointer-events: none;
-      padding: 3rem 12% 2rem 17%;
-    }
-
-    .panel .content {
-      color: #fff;
-      transition: transform 0.9s ease-in-out;
-      transition-delay: 0.6s;
-    }
-
-    .panel h3 {
-      font-weight: 600;
-      line-height: 1;
-      font-size: 1.5rem;
-    }
-
-    .panel p {
-      font-size: 0.95rem;
-      padding: 0.7rem 0;
-    }
-
-    .btn.transparent {
-      margin: 0;
-      background: none;
-      border: 2px solid #fff;
-      width: 130px;
-      height: 41px;
-      font-weight: 600;
-      font-size: 0.8rem;
-    }
-
-    .right-panel .image,
-    .right-panel .content {
-      transform: translateX(800px);
-    }
-
-    /* ANIMATION */
-
-    .container.sign-up-mode:before {
-      transform: translate(100%, -50%);
-      right: 52%;
-    }
-
-    .container.sign-up-mode .left-panel .image,
-    .container.sign-up-mode .left-panel .content {
-      transform: translateX(-800px);
-    }
-
-    .container.sign-up-mode .signin-signup {
-      left: 25%;
-    }
-
-    .container.sign-up-mode form.sign-up-form {
-      opacity: 1;
-      z-index: 2;
-    }
-
-    .container.sign-up-mode form.sign-in-form {
-      opacity: 0;
-      z-index: 1;
-    }
-
-    .container.sign-up-mode .right-panel .image,
-    .container.sign-up-mode .right-panel .content {
-      transform: translateX(0%);
-    }
-
-    .container.sign-up-mode .left-panel {
-      pointer-events: none;
-    }
-
-    .container.sign-up-mode .right-panel {
-      pointer-events: all;
-    }
-
-    @media (max-width: 870px) {
-      .container {
-        min-height: 800px;
-        height: 100vh;
-      }
-
-      .signin-signup {
-        width: 100%;
-        top: 95%;
-        transform: translate(-50%, -100%);
-        transition: 1s 0.8s ease-in-out;
-      }
-
-      .signin-signup,
-      .container.sign-up-mode .signin-signup {
-        left: 50%;
-      }
-
-      .panels-container {
-        grid-template-columns: 1fr;
-        grid-template-rows: 1fr 2fr 1fr;
-      }
-
-      .panel {
-        flex-direction: row;
-        justify-content: space-around;
-        align-items: center;
-        padding: 2.5rem 8%;
-        grid-column: 1 / 2;
-      }
-
-      .right-panel {
-        grid-row: 3 / 4;
-      }
-
-      .left-panel {
-        grid-row: 1 / 2;
-      }
-
-      .image {
-        width: 200px;
-        transition: transform 0.9s ease-in-out;
-        transition-delay: 0.6s;
-      }
-
-      .panel .content {
-        padding-right: 15%;
-        transition: transform 0.9s ease-in-out;
-        transition-delay: 0.8s;
-      }
-
-      .panel h3 {
-        font-size: 1.2rem;
-      }
-
-      .panel p {
-        font-size: 0.7rem;
-        padding: 0.5rem 0;
-      }
-
-      .btn.transparent {
-        width: 110px;
-        height: 35px;
-        font-size: 0.7rem;
-      }
-
-      .container:before {
-        width: 1500px;
-        height: 1500px;
-        transform: translateX(-50%);
-        left: 30%;
-        bottom: 68%;
-        right: initial;
-        top: initial;
-        transition: 2s ease-in-out;
-      }
-
-      .container.sign-up-mode:before {
-        transform: translate(-50%, 100%);
-        bottom: 32%;
-        right: initial;
-      }
-
-      .container.sign-up-mode .left-panel .image,
-      .container.sign-up-mode .left-panel .content {
-        transform: translateY(-300px);
-      }
-
-      .container.sign-up-mode .right-panel .image,
-      .container.sign-up-mode .right-panel .content {
-        transform: translateY(0px);
-      }
-
-      .right-panel .image,
-      .right-panel .content {
-        transform: translateY(300px);
-      }
-
-      .container.sign-up-mode .signin-signup {
-        top: 5%;
-        transform: translate(-50%, 0);
-      }
-    }
-
-    @media (max-width: 570px) {
-      form {
-        padding: 0 1.5rem;
-      }
-
-      .image {
-        display: none;
-      }
-
-      .panel .content {
-        padding: 0.5rem 1rem;
-      }
-
-      .container {
-        padding: 1.5rem;
-      }
-
-      .container:before {
-        bottom: 72%;
-        left: 50%;
-      }
-
-      .container.sign-up-mode:before {
-        bottom: 28%;
-        left: 50%;
-      }
-    }
-
-
-    .logo img {
-      max-width: 150px;
-      height: auto;
-    }
-  </style>
-
-
 </body>
-
 </html>
